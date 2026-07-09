@@ -253,6 +253,8 @@ python3 server.py
 ```bash
 cd qvac
 npm install
+# Fix Bare runtime binary permissions (linux-arm64)
+chmod +x node_modules/bare-runtime-linux-arm64/bin/bare 2>/dev/null || true
 node qvac-service.js
 ```
 
@@ -276,7 +278,16 @@ Navigate to **http://localhost:4180/dashboard**
 - ✅ Creativity: Football-themed mesh protocol, AI-classified fan messages, goal celebration tips
 - ✅ Real use of track: All three SDKs meaningfully integrated and demonstrable
 
-**Demo video:** (create unlisted YouTube link and add to DoraHacks BUIDL)
+### Submission Links
+- **GitHub:** https://github.com/WilliamMajanja/StadiumMesh
+- **Demo Video:** (create unlisted YouTube link, add to DoraHacks BUIDL)
+- **BUIDL:** https://dorahacks.io/hackathon/tether-developers-cup
+
+### Track Selection
+When submitting on DoraHacks, select **all three tracks**:
+1. QVAC : Local AI
+2. Pears : Peer to Peer
+3. WDK : Wallets
 
 ---
 
