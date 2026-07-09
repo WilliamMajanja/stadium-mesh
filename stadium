@@ -1,0 +1,113 @@
+#!/usr/bin/env bash
+# StadiumMesh CLI — Fan Mesh • AI • Tipping
+set -euo pipefail
+
+HOST="${STADIUM_HOST:-localhost}"
+PORT="${STADIUM_PORT:-4180}"
+QVAC_PORT="${STADIUM_QVAC_PORT:-4198}"
+BASE="http://$HOST:$PORT"
+QVAC_BASE="http://$HOST:$QVAC_PORT"
+
+cmd="${1:-help}"; shift || true
+
+case "$cmd" in
+  status)
+    curl -s "$BASE/status" | python3 -m json.tool ;;
+  match|m)
+    sub="${1:-status}"; shift || true
+    case "$sub" in
+      start)
+        home="${1:-StadiumMesh FC}"; away="${2:-Hash United}"
+        curl -s -X POST "$BASE/match/start" -d "{\"home\":\"$home\",\"away\":\"$away\"}" -H "Content-Type: application/json" | python3 -m json.tool ;;
+      stop|end|fulltime)
+        curl -s -X POST "$BASE/match/stop" -H "Content-Type: application/json" | python3 -m json.tool ;;
+      goal|g)
+        scorer="${1:-Unknown}"; minute="${2:-0}"
+        curl -s -X POST "$BASE/match/goal" -d "{\"scorer\":\"$scorer\",\"minute\":$minute,\"team\":\"home\"}" -H "Content-Type: application/json" | python3 -m json.tool ;;
+      status|*)
+        curl -s "$BASE/match/status" | python3 -m json.tool ;;
+    esac ;;
+  message|msg)
+    text="${1:-}"; sender="${2:-cli}"
+    curl -s -X POST "$BASE/fan/message" -d "{\"text\":\"$text\",\"sender\":\"$sender\"}" -H "Content-Type: application/json" | python3 -m json.tool ;;
+  predict|pred)
+    home="${1:-}"; away="${2:-}"; ctx="${3:-}"
+    if [ -z "$home" ]; then
+      curl -s "$BASE/qvac/predict" | python3 -m json.tool
+    else
+      curl -s -X POST "$BASE/qvac/predict" -d "{\"homeTeam\":\"$home\",\"awayTeam\":\"$away\",\"context\":\"$ctx\"}" -H "Content-Type: application/json" | python3 -m json.tool
+    fi ;;
+  classify)
+    text="${1:-hello}"
+    curl -s -X POST "$BASE/qvac/classify" -d "{\"text\":\"$text\"}" -H "Content-Type: application/json" | python3 -m json.tool ;;
+  rag)
+    query="${1:-What is offside?}"
+    curl -s -X POST "$BASE/qvac/rag" -d "{\"query\":\"$query\"}" -H "Content-Type: application/json" | python3 -m json.tool ;;
+  wallet|w)
+    sub="${1:-create}"; shift || true
+    case "$sub" in
+      create)
+        name="${1:-Fan}"
+        curl -s -X POST "$BASE/wdk/wallet" -d "{\"name\":\"$name\"}" -H "Content-Type: application/json" | python3 -m json.tool ;;
+      balance|bal)
+        addr="${1:-}"
+        curl -s -X POST "$BASE/wdk/balance" -d "{\"address\":\"$addr\"}" -H "Content-Type: application/json" | python3 -m json.tool ;;
+      transfer|tip)
+        from="${1:-}"; to="${2:-}"; amt="${3:-0}"
+        curl -s -X POST "$BASE/wdk/transfer" -d "{\"from\":\"$from\",\"to\":\"$to\",\"amount\":$amt}" -H "Content-Type: application/json" | python3 -m json.tool ;;
+      tip-goal)
+        from="${1:-}"; player="${2:-}"; amt="${3:-0}"
+        curl -s -X POST "$BASE/wdk/tip-goal" -d "{\"from\":\"$from\",\"player\":\"$player\",\"amount\":$amt}" -H "Content-Type: application/json" | python3 -m json.tool ;;
+    esac ;;
+  pears|p2p)
+    sub="${1:-send}"; shift || true
+    case "$sub" in
+      send)
+        topic="${1:-stadium-global}"; text="${2:-Hello stadium}"
+        curl -s -X POST "$BASE/pears/send" -d "{\"topic\":\"$topic\",\"message\":{\"text\":\"$text\",\"sender\":\"cli\"}}" -H "Content-Type: application/json" | python3 -m json.tool ;;
+      messages|msgs)
+        topic="${1:-stadium-global}"
+        curl -s "$BASE/pears/messages?topic=$topic" | python3 -m json.tool ;;
+    esac ;;
+  qvac-status)
+    curl -s "$BASE/qvac/status" | python3 -m json.tool ;;
+  dashboard|d)
+    open "$BASE/dashboard" 2>/dev/null || echo "Dashboard: $BASE/dashboard" ;;
+  help|*)
+    echo "StadiumMesh v1.0 — Football Fan Mesh • AI • Tipping"
+    echo ""
+    echo "Usage: stadium <command> [args]"
+    echo ""
+    echo "Match:"
+    echo "  status                    Server status"
+    echo "  match start [home] [away] Start match"
+    echo "  match stop                End match"
+    echo "  match goal <scorer> <min> Score a goal"
+    echo "  match status              Match status"
+    echo ""
+    echo "Messaging:"
+    echo "  message <text> [sender]   Send fan message"
+    echo ""
+    echo "AI (QVAC):"
+    echo "  predict [home] [away] [ctx]  AI match prediction"
+    echo "  classify <text>             Categorize message"
+    echo "  rag <query>                 Ask knowledge base"
+    echo "  qvac-status                 QVAC sidecar status"
+    echo ""
+    echo "Wallet (WDK):"
+    echo "  wallet create [name]        Create wallet"
+    echo "  wallet balance <addr>       Check balance"
+    echo "  wallet transfer <from> <to> <amt>  Send tip"
+    echo "  wallet tip-goal <from> <player> <amt>  Tip a goal"
+    echo ""
+    echo "P2P (Pears):"
+    echo "  pears send [topic] [text]   Send P2P message"
+    echo "  pears messages [topic]      Get P2P messages"
+    echo ""
+    echo "Other:"
+    echo "  dashboard                   Open dashboard"
+    echo ""
+    echo "Environment:"
+    echo "  STADIUM_HOST=$HOST  STADIUM_PORT=$PORT"
+    ;;
+esac

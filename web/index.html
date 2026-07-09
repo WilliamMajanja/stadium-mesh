@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StadiumMesh — {stadium_name}</title>
+<style>
+:root {
+  --bg: #0a0e17;
+  --card: #111827;
+  --card2: #1a2235;
+  --green: #22c55e;
+  --green-dim: #166534;
+  --gold: #f59e0b;
+  --red: #ef4444;
+  --blue: #3b82f6;
+  --text: #e2e8f0;
+  --text-dim: #94a3b8;
+  --border: #1e293b;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+.container { max-width: 1200px; margin: 0 auto; padding: 16px; }
+
+/* Header */
+.header { background: linear-gradient(135deg, var(--green-dim), #0f2a1a); border-bottom: 2px solid var(--green); padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.header h1 { font-size: 1.3em; color: var(--green); display: flex; align-items: center; gap: 8px; }
+.header h1 span { font-size: 0.7em; color: var(--gold); font-weight: normal; }
+.header-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+.badge { padding: 2px 8px; border-radius: 10px; font-size: 0.72em; font-weight: 600; }
+.badge-green { background: var(--green-dim); color: var(--green); border: 1px solid var(--green); }
+.badge-gray { background: #1e293b; color: var(--text-dim); border: 1px solid var(--border); }
+.badge-gold { background: #78350f; color: var(--gold); border: 1px solid var(--gold); }
+.badge-red { background: #450a0a; color: var(--red); border: 1px solid var(--red); }
+.badge-blue { background: #172554; color: var(--blue); border: 1px solid var(--blue); }
+
+/* Tabs */
+.tabs { display: flex; background: var(--card); border-bottom: 1px solid var(--border); overflow-x: auto; }
+.tab-btn { padding: 10px 18px; background: none; border: none; color: var(--text-dim); cursor: pointer; font-size: 0.85em; border-bottom: 2px solid transparent; white-space: nowrap; }
+.tab-btn:hover { color: var(--text); background: var(--card2); }
+.tab-btn.active { color: var(--green); border-bottom-color: var(--green); font-weight: 600; }
+.panel { display: none; padding: 16px; }
+.panel.active { display: block; }
+
+/* Cards */
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 12px; }
+.card h3 { font-size: 0.9em; color: var(--text-dim); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+.card-value { font-size: 1.8em; font-weight: 700; color: var(--text); }
+.card-label { font-size: 0.8em; color: var(--text-dim); }
+
+/* Grid */
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 700px) { .row-2 { grid-template-columns: 1fr; } }
+
+/* Scoreboard */
+.scoreboard { text-align: center; padding: 20px; background: linear-gradient(180deg, var(--card2), var(--card)); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px; }
+.scoreboard .teams { display: flex; align-items: center; justify-content: center; gap: 20px; font-size: 1.5em; font-weight: 700; }
+.scoreboard .score { font-size: 2.5em; font-weight: 800; color: var(--text); min-width: 60px; }
+.scoreboard .vs { color: var(--text-dim); font-size: 0.8em; }
+.scoreboard .minute { color: var(--gold); font-size: 0.9em; margin-top: 4px; }
+.scoreboard .status-badge { display: inline-block; padding: 4px 12px; border-radius: 15px; font-size: 0.8em; margin-top: 8px; }
+.live { background: var(--red); color: white; animation: pulse 2s infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+/* Buttons */
+.btn { padding: 8px 16px; border-radius: 8px; border: none; cursor: pointer; font-size: 0.85em; font-weight: 600; }
+.btn-green { background: var(--green); color: #000; }
+.btn-green:hover { background: #16a34a; }
+.btn-red { background: var(--red); color: #fff; }
+.btn-red:hover { background: #dc2626; }
+.btn-blue { background: var(--blue); color: #fff; }
+.btn-blue:hover { background: #2563eb; }
+.btn-gold { background: var(--gold); color: #000; }
+.btn-gold:hover { background: #d97706; }
+.btn-sm { padding: 4px 10px; font-size: 0.78em; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Inputs */
+input, select, textarea { background: var(--card2); border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; color: var(--text); font-size: 0.85em; width: 100%; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--green); }
+label { display: block; font-size: 0.8em; color: var(--text-dim); margin-bottom: 4px; }
+.form-group { margin-bottom: 10px; }
+.form-row { display: flex; gap: 8px; align-items: end; }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; font-size: 0.82em; }
+th { text-align: left; padding: 8px; color: var(--text-dim); border-bottom: 1px solid var(--border); }
+td { padding: 8px; border-bottom: 1px solid var(--border); }
+tr:hover td { background: var(--card2); }
+
+/* Events */
+.event-list { max-height: 400px; overflow-y: auto; }
+.event-item { padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 0.85em; display: flex; gap: 8px; align-items: start; }
+.event-time { color: var(--text-dim); font-size: 0.75em; min-width: 50px; }
+.event-goal { color: var(--gold); }
+
+/* Goal alert */
+.goal-alert { background: linear-gradient(135deg, #78350f, #451a03); border: 2px solid var(--gold); border-radius: 12px; padding: 16px; text-align: center; margin-bottom: 12px; animation: goalFlash 1s; display: none; }
+@keyframes goalFlash { 0% { transform: scale(0.8); opacity: 0; } 50% { transform: scale(1.05); } 100% { transform: scale(1); opacity: 1; } }
+
+/* Toast */
+.toast { position: fixed; bottom: 20px; right: 20px; background: var(--green-dim); color: var(--green); padding: 10px 20px; border-radius: 8px; border: 1px solid var(--green); font-size: 0.85em; z-index: 100; animation: slideIn 0.3s; }
+@keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+/* Chat */
+.chat-box { height: 300px; overflow-y: auto; background: var(--card2); border-radius: 8px; padding: 12px; margin-bottom: 8px; }
+.chat-msg { margin-bottom: 8px; padding: 6px 10px; background: var(--card); border-radius: 6px; font-size: 0.85em; }
+.chat-msg .sender { color: var(--gold); font-weight: 600; }
+.chat-msg .time { color: var(--text-dim); font-size: 0.75em; float: right; }
+.chat-msg .cat { display: inline-block; padding: 1px 6px; border-radius: 8px; font-size: 0.7em; margin-left: 4px; }
+.cat-celebration { background: #166534; color: var(--green); }
+.cat-complaint { background: #450a0a; color: var(--red); }
+.cat-question { background: #172554; color: var(--blue); }
+.cat-tip-request { background: #78350f; color: var(--gold); }
+
+/* Wallet */
+.wallet-card { background: linear-gradient(135deg, #172554, #0f172a); border: 1px solid var(--blue); border-radius: 12px; padding: 20px; }
+.wallet-addr { font-family: monospace; font-size: 0.78em; color: var(--text-dim); word-break: break-all; }
+.wallet-balance { font-size: 2em; font-weight: 700; color: var(--gold); }
+
+/* Loading */
+.loading { text-align: center; padding: 40px; color: var(--text-dim); }
+.loading::after { content: '...'; animation: dots 1.5s infinite; }
+@keyframes dots { 0%,20% { content: '.'; } 40% { content: '..'; } 60%,100% { content: '...'; } }
+
+/* Responsive */
+@media (max-width: 600px) {
+  .header h1 { font-size: 1em; }
+  .scoreboard .teams { font-size: 1.1em; gap: 10px; }
+  .scoreboard .score { font-size: 1.8em; }
+  .row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🏟 StadiumMesh <span>{stadium_name}</span></h1>
+  <div class="header-badges">
+    <span class="badge badge-blue">v1.0</span>
+    <span id="match-badge" class="badge badge-gray">KO</span>
+    <span id="qvac-badge" class="badge {qvac_class}">{qvac_status}</span>
+    <span id="pears-badge" class="badge {pears_class}">{pears_status}</span>
+    <span id="wdk-badge" class="badge {wdk_class}">{wdk_status}</span>
+    <span id="mesh-badge" class="badge {mesh_class}">{mesh_status}</span>
+  </div>
+</div>
+
+<div class="tabs" id="tabs">
+  <button class="tab-btn active" data-tab="live">⚽ Live Match</button>
+  <button class="tab-btn" data-tab="chat">💬 Fan Chat</button>
+  <button class="tab-btn" data-tab="predict">🤖 AI Predict</button>
+  <button class="tab-btn" data-tab="wallet">💰 Wallet & Tips</button>
+  <button class="tab-btn" data-tab="network">📡 Stadium Network</button>
+</div>
+
+<div class="container">
+
+<!-- ⚽ LIVE MATCH -->
+<div id="panel-live" class="panel active">
+  <div id="goal-alert" class="goal-alert">⚽ GOOOAAAALLLL!</div>
+  <div class="scoreboard" id="scoreboard">
+    <div class="teams">
+      <span id="home-name">{home_team}</span>
+      <span class="score" id="home-score">0</span>
+      <span class="vs">vs</span>
+      <span class="score" id="away-score">0</span>
+      <span id="away-name">{away_team}</span>
+    </div>
+    <div class="minute" id="match-minute">Kick Off TBD</div>
+    <span id="match-status-badge" class="status-badge badge-gray">Pre-Match</span>
+  </div>
+
+  <div class="row">
+    <div class="card">
+      <h3>Match Controls</h3>
+      <div class="form-row" style="gap:8px;flex-wrap:wrap">
+        <button id="btn-kickoff" class="btn btn-green">🟢 Kick Off</button>
+        <button id="btn-fulltime" class="btn btn-red" disabled>🔴 Full Time</button>
+        <button id="btn-goal" class="btn btn-gold" disabled>⚽ Goal!</button>
+      </div>
+      <div class="form-row" style="margin-top:8px;gap:8px">
+        <input id="goal-scorer" placeholder="Scorer name" style="flex:1">
+        <input id="goal-minute" placeholder="Min" style="width:60px" value="0">
+        <select id="goal-team" style="width:80px">
+          <option value="home">Home</option>
+          <option value="away">Away</option>
+        </select>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Match Stats</h3>
+      <div class="row" style="grid-template-columns:1fr 1fr;gap:8px">
+        <div><div class="card-label">Fans Connected</div><div class="card-value" id="fan-count">0</div></div>
+        <div><div class="card-label">Messages</div><div class="card-value" id="msg-count">0</div></div>
+        <div><div class="card-label">Predictions</div><div class="card-value" id="pred-count">0</div></div>
+        <div><div class="card-label">Tips Sent</div><div class="card-value" id="tip-count">0</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row-2">
+    <div class="card">
+      <h3>⚽ Goals</h3>
+      <div id="goal-list" class="event-list"><div class="loading">No goals yet</div></div>
+    </div>
+    <div class="card">
+      <h3>📋 Match Events</h3>
+      <div id="event-list" class="event-list"><div class="loading">No events</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 💬 FAN CHAT -->
+<div id="panel-chat" class="panel">
+  <div class="row-2">
+    <div class="card">
+      <h3>💬 Stadium Chat</h3>
+      <div id="chat-box" class="chat-box"></div>
+      <div class="form-row" style="gap:8px">
+        <input id="chat-input" placeholder="Send a message..." style="flex:1">
+        <input id="chat-name" placeholder="Your name" style="width:120px" value="Fan">
+        <button id="btn-chat-send" class="btn btn-blue btn-sm">Send</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>📡 P2P Messages (Pears)</h3>
+      <div id="pears-box" class="chat-box"></div>
+      <div class="form-row" style="gap:8px">
+        <input id="pears-input" placeholder="Broadcast to stadium..." style="flex:1">
+        <button id="btn-pears-send" class="btn btn-blue btn-sm">Broadcast</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 🤖 AI PREDICT -->
+<div id="panel-predict" class="panel">
+  <div class="row">
+    <div class="card">
+      <h3>🧠 QVAC AI Match Predictor</h3>
+      <p style="color:var(--text-dim);font-size:0.85em;margin-bottom:12px">
+        Local AI powered by QVAC SDK — runs entirely on-device, zero cloud
+      </p>
+      <div class="form-group">
+        <label>Home Team</label>
+        <input id="pred-home" value="{home_team}">
+      </div>
+      <div class="form-group">
+        <label>Away Team</label>
+        <input id="pred-away" value="{away_team}">
+      </div>
+      <div class="form-group">
+        <label>Context (optional)</label>
+        <textarea id="pred-context" rows="2" placeholder="e.g. Derby match, star player injured..."></textarea>
+      </div>
+      <button id="btn-predict" class="btn btn-green">🔮 Predict Match</button>
+      <div id="pred-result" style="margin-top:12px;padding:12px;background:var(--card2);border-radius:8px;display:none;white-space:pre-wrap;font-size:0.85em"></div>
+    </div>
+    <div class="card">
+      <h3>🏆 Fan Predictions</h3>
+      <div class="form-row" style="gap:8px;margin-bottom:8px">
+        <input id="fan-pred-name" placeholder="Your name" style="flex:1" value="Fan">
+        <input id="fan-pred-home" placeholder="Home" style="width:60px" type="number" min="0">
+        <input id="fan-pred-away" placeholder="Away" style="width:60px" type="number" min="0">
+        <button id="btn-fan-predict" class="btn btn-gold btn-sm">Predict</button>
+      </div>
+      <div id="fan-predictions" class="event-list"><div class="loading">No predictions yet</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>📚 RAG Query (QVAC Knowledge Base)</h3>
+    <div class="form-row" style="gap:8px">
+      <input id="rag-query" placeholder="Ask about teams, players, rules..." style="flex:1">
+      <button id="btn-rag" class="btn btn-blue btn-sm">Ask AI</button>
+    </div>
+    <div id="rag-result" style="margin-top:8px;padding:12px;background:var(--card2);border-radius:8px;display:none;font-size:0.85em"></div>
+  </div>
+</div>
+
+<!-- 💰 WALLET & TIPS -->
+<div id="panel-wallet" class="panel">
+  <div class="row-2">
+    <div class="card wallet-card">
+      <h3 style="color:var(--blue)">👛 My Stadium Wallet</h3>
+      <div class="wallet-balance" id="wallet-balance">0</div>
+      <div class="wallet-addr" id="wallet-addr">No wallet created</div>
+      <div style="margin-top:12px">
+        <button id="btn-create-wallet" class="btn btn-blue">🆕 Create Wallet</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>💸 Send Tip</h3>
+      <div class="form-group">
+        <label>From Address</label>
+        <input id="tip-from" placeholder="Your wallet address">
+      </div>
+      <div class="form-group">
+        <label>To Address / Player</label>
+        <input id="tip-to" placeholder="Recipient address or player name">
+      </div>
+      <div class="form-row" style="gap:8px">
+        <input id="tip-amount" placeholder="Amount" type="number" min="1" style="width:100px">
+        <button id="btn-tip" class="btn btn-gold">💸 Send Tip</button>
+      </div>
+      <div id="tip-result" style="margin-top:8px;font-size:0.85em"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>⚽ Tip a Goal!</h3>
+    <p style="color:var(--text-dim);font-size:0.82em;margin-bottom:8px">
+      Every goal celebration — tip the scorer! Powered by WDK self-custodial wallets.
+    </p>
+    <div class="form-row" style="gap:8px;flex-wrap:wrap">
+      <input id="tipgoal-from" placeholder="Your wallet address" style="flex:1">
+      <input id="tipgoal-player" placeholder="Player name" style="flex:1">
+      <input id="tipgoal-amount" placeholder="Amount" type="number" min="1" style="width:80px">
+      <button id="btn-tip-goal" class="btn btn-gold">⚽ Tip Goal!</button>
+    </div>
+    <div id="tipgoal-result" style="margin-top:8px;font-size:0.85em"></div>
+  </div>
+  <div class="card">
+    <h3>📜 Recent Tips</h3>
+    <div id="tip-list"><div class="loading">No tips yet</div></div>
+  </div>
+</div>
+
+<!-- 📡 STADIUM NETWORK -->
+<div id="panel-network" class="panel">
+  <div class="row-2">
+    <div class="card">
+      <h3>📡 P2P Mesh Network</h3>
+      <div class="card-value" id="mesh-peers">0</div>
+      <div class="card-label">Connected Peers</div>
+      <div style="margin-top:8px">
+        <button id="btn-scan" class="btn btn-blue btn-sm">🔄 Scan Network</button>
+      </div>
+      <table style="margin-top:8px">
+        <thead><tr><th>Peer</th><th>Stadium</th><th>Last Seen</th></tr></thead>
+        <tbody id="mesh-peers-table"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3>🔌 Integrations</h3>
+      <table>
+        <tr><td>QVAC AI</td><td id="iv-qvac">Checking...</td></tr>
+        <tr><td>Pears P2P</td><td id="iv-pears">Checking...</td></tr>
+        <tr><td>WDK Wallet</td><td id="iv-wdk">Checking...</td></tr>
+        <tr><td>Mesh</td><td id="iv-mesh">Checking...</td></tr>
+      </table>
+      <h3 style="margin-top:12px">⚙️ Environment</h3>
+      <table>
+        <tr><td>Node ID</td><td>{stadium_id}</td></tr>
+        <tr><td>League</td><td>{league}</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <h3>📊 Live Event Log (SSE)</h3>
+    <div id="sse-log" class="event-list" style="max-height:200px"><div class="loading">Waiting for events...</div></div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const API = '';
+const QVAC = 'http://localhost:4198';
+
+let stadium = { home: '{home_team}', away: '{away_team}' };
+let walletAddr = '';
+let evtSource = null;
+
+// Tab switching
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+function toast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+async function api(path, data = null) {
+  const opts = { headers: { 'Content-Type': 'application/json' } };
+  if (data) { opts.method = 'POST'; opts.body = JSON.stringify(data); }
+  const r = await fetch(API + path, opts);
+  return r.json();
+}
+
+async function qvac(path, data = null) {
+  try {
+    const opts = { headers: { 'Content-Type': 'application/json' } };
+    if (data) { opts.method = 'POST'; opts.body = JSON.stringify(data); }
+    const r = await fetch(QVAC + path, opts);
+    return r.json();
+  } catch { return { error: 'QVAC sidecar unavailable' }; }
+}
+
+// ⚽ Match Controls
+document.getElementById('btn-kickoff').onclick = async () => {
+  await api('/match/start');
+  document.getElementById('btn-kickoff').disabled = true;
+  document.getElementById('btn-fulltime').disabled = false;
+  document.getElementById('btn-goal').disabled = false;
+  toast('🟢 Match started!');
+  refreshStatus();
+};
+
+document.getElementById('btn-fulltime').onclick = async () => {
+  await api('/match/stop');
+  document.getElementById('btn-kickoff').disabled = false;
+  document.getElementById('btn-fulltime').disabled = true;
+  document.getElementById('btn-goal').disabled = true;
+  toast('🔴 Full time!');
+  refreshStatus();
+};
+
+document.getElementById('btn-goal').onclick = async () => {
+  const scorer = document.getElementById('goal-scorer').value || 'Unknown Player';
+  const minute = document.getElementById('goal-minute').value || '0';
+  const team = document.getElementById('goal-team').value;
+  const r = await api('/match/goal', { team, scorer, minute: parseInt(minute) });
+  showGoalAlert(scorer, team);
+  refreshStatus();
+};
+
+function showGoalAlert(scorer, team) {
+  const el = document.getElementById('goal-alert');
+  el.innerHTML = `⚽ GOOOAAAALLLL! ${scorer} (${team === 'home' ? document.getElementById('home-name').textContent : document.getElementById('away-name').textContent})`;
+  el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 5000);
+  toast(`⚽ GOAL! ${scorer}`);
+}
+
+// 💬 Chat
+document.getElementById('btn-chat-send').onclick = async () => {
+  const text = document.getElementById('chat-input').value.trim();
+  const sender = document.getElementById('chat-name').value.trim() || 'Fan';
+  if (!text) return;
+  await api('/fan/message', { text, sender });
+  document.getElementById('chat-input').value = '';
+  refreshChat();
+};
+
+document.getElementById('chat-input').onkeydown = (e) => {
+  if (e.key === 'Enter') document.getElementById('btn-chat-send').click();
+};
+
+document.getElementById('btn-pears-send').onclick = async () => {
+  const text = document.getElementById('pears-input').value.trim();
+  if (!text) return;
+  await api('/pears/send', { topic: 'stadium-global', message: { text, sender: 'Web Dash' } });
+  document.getElementById('pears-input').value = '';
+  refreshPears();
+};
+
+async function refreshChat() {
+  const r = await api('/fan/messages?limit=50');
+  const box = document.getElementById('chat-box');
+  box.innerHTML = (r.messages || []).reverse().map(m =>
+    `<div class="chat-msg">
+      <span class="sender">${escapeHtml(m.sender || 'anonymous')}</span>
+      <span class="cat cat-${m.category || 'general'}">${m.category || 'general'}</span>
+      <span class="time">${new Date(m.time * 1000).toLocaleTimeString()}</span><br>
+      ${escapeHtml(m.text)}
+    </div>`
+  ).join('');
+}
+
+async function refreshPears() {
+  const r = await api('/pears/messages?topic=stadium-global');
+  const box = document.getElementById('pears-box');
+  box.innerHTML = ((r.messages || []).slice().reverse()).map(m =>
+    `<div class="chat-msg">
+      <span class="sender">${escapeHtml(m.text?.sender || 'p2p')}</span>
+      <span class="time">${new Date(m.timestamp || Date.now()).toLocaleTimeString()}</span><br>
+      ${escapeHtml(m.text?.text || JSON.stringify(m))}
+    </div>`
+  ).join('');
+}
+
+// 🤖 AI Predict
+document.getElementById('btn-predict').onclick = async () => {
+  const home = document.getElementById('pred-home').value;
+  const away = document.getElementById('pred-away').value;
+  const ctx = document.getElementById('pred-context').value;
+  const el = document.getElementById('pred-result');
+  el.style.display = 'block';
+  el.textContent = 'Generating prediction...';
+
+  const r = await api('/qvac/predict', { homeTeam: home, awayTeam: away, context: ctx });
+  el.textContent = r.prediction || r.error || 'No response';
+};
+
+document.getElementById('btn-rag').onclick = async () => {
+  const q = document.getElementById('rag-query').value.trim();
+  if (!q) return;
+  const el = document.getElementById('rag-result');
+  el.style.display = 'block';
+  el.textContent = 'Querying AI...';
+  const r = await api('/qvac/rag', { query: q });
+  el.textContent = r.answer || r.error || 'No response';
+};
+
+document.getElementById('btn-fan-predict').onclick = async () => {
+  const name = document.getElementById('fan-pred-name').value || 'Fan';
+  const h = parseInt(document.getElementById('fan-pred-home').value) || 0;
+  const a = parseInt(document.getElementById('fan-pred-away').value) || 0;
+  await api('/fan/predict', { fan: name, home: h, away: a });
+  refreshFanPredictions();
+};
+
+// 💰 Wallet
+document.getElementById('btn-create-wallet').onclick = async () => {
+  const r = await api('/wdk/wallet', { name: 'Stadium Fan' });
+  if (r.address) {
+    walletAddr = r.address;
+    document.getElementById('wallet-addr').textContent = r.address;
+    document.getElementById('wallet-balance').textContent = r.balance + ' USDt';
+    toast('✅ Wallet created!');
+  }
+};
+
+document.getElementById('btn-tip').onclick = async () => {
+  const from = document.getElementById('tip-from').value || walletAddr;
+  const to = document.getElementById('tip-to').value;
+  const amt = parseInt(document.getElementById('tip-amount').value) || 0;
+  if (!from || !to || !amt) { toast('⚠ Fill all fields'); return; }
+  const r = await api('/wdk/transfer', { from, to, amount: amt, memo: 'Stadium tip' });
+  document.getElementById('tip-result').textContent = r.success ? '✅ Tip sent!' : `❌ ${r.error}`;
+  refreshTips();
+};
+
+document.getElementById('btn-tip-goal').onclick = async () => {
+  const from = document.getElementById('tipgoal-from').value || walletAddr;
+  const player = document.getElementById('tipgoal-player').value;
+  const amt = parseInt(document.getElementById('tipgoal-amount').value) || 0;
+  if (!from || !player || !amt) { toast('⚠ Fill all fields'); return; }
+  const r = await api('/wdk/tip-goal', { from, player, amount: amt, matchId: stadium.id || '' });
+  document.getElementById('tipgoal-result').textContent = r.success ? '✅ Goal tip sent!' : `❌ ${r.error}`;
+  refreshTips();
+};
+
+async function refreshTips() {
+  const r = await api('/fan/tips');
+  const el = document.getElementById('tip-list');
+  const tips = r.tips || [];
+  el.innerHTML = tips.length === 0 ? '<div class="loading">No tips yet</div>' :
+    tips.reverse().slice(0, 20).map(t =>
+      `<div class="event-item">
+        <span class="event-time">${new Date(t.time * 1000).toLocaleTimeString()}</span>
+        <span>${escapeHtml(t.from)} → ${escapeHtml(t.to)}: <strong>${t.amount} USDt</strong> ${t.memo ? '— ' + escapeHtml(t.memo) : ''}</span>
+      </div>`
+    ).join('');
+}
+
+// 📡 Network
+async function refreshStatus() {
+  const r = await api('/status');
+  if (!r) return;
+  const m = r.match || {};
+  const mb = document.getElementById('match-badge');
+  if (m.active) {
+    mb.textContent = `⚽ ${m.minute || 0}'`;
+    mb.className = 'badge badge-red';
+  } else {
+    mb.textContent = 'KO';
+    mb.className = 'badge badge-gray';
+  }
+
+  document.getElementById('home-name').textContent = m.home_team || stadium.home;
+  document.getElementById('away-name').textContent = m.away_team || stadium.away;
+  document.getElementById('home-score').textContent = m.home_score ?? 0;
+  document.getElementById('away-score').textContent = m.away_score ?? 0;
+  document.getElementById('match-minute').textContent = m.active ? `${m.minute || 0}' (${m.duration || 0}s elapsed)` : 'Kick Off TBD';
+  document.getElementById('match-status-badge').textContent = m.active ? '● LIVE' : 'Pre-Match';
+  document.getElementById('match-status-badge').className = m.active ? 'status-badge live' : 'status-badge badge-gray';
+
+  document.getElementById('fan-count').textContent = r.fans_connected || 0;
+  document.getElementById('msg-count').textContent = r.messages || 0;
+  document.getElementById('pred-count').textContent = r.predictions || 0;
+  document.getElementById('tip-count').textContent = r.tips || 0;
+
+  // Network
+  document.getElementById('mesh-peers').textContent = r.peers || 0;
+
+  // Integrations
+  document.getElementById('iv-qvac').textContent = r.qvac ? '✅ Connected' : '❌ Offline';
+  document.getElementById('iv-pears').textContent = r.pears ? '✅ Connected' : '❌ Offline';
+  document.getElementById('iv-wdk').textContent = r.wdk ? '✅ Connected' : '❌ Offline';
+  document.getElementById('iv-mesh').textContent = '✅ Active';
+  document.getElementById('qvac-badge').textContent = r.qvac ? 'QVAC' : 'QVAC';
+  document.getElementById('qvac-badge').className = r.qvac ? 'badge badge-green' : 'badge badge-gray';
+  document.getElementById('pears-badge').textContent = r.pears ? 'Pears' : 'Pears';
+  document.getElementById('pears-badge').className = r.pears ? 'badge badge-green' : 'badge badge-gray';
+  document.getElementById('wdk-badge').textContent = r.wdk ? 'WDK' : 'WDK';
+  document.getElementById('wdk-badge').className = r.wdk ? 'badge badge-green' : 'badge badge-gray';
+}
+
+async function refreshFanPredictions() {
+  const r = await api('/fan/predictions');
+  const el = document.getElementById('fan-predictions');
+  const preds = r.predictions || [];
+  el.innerHTML = preds.length === 0 ? '<div class="loading">No predictions yet</div>' :
+    preds.reverse().slice(0, 20).map(p =>
+      `<div class="event-item">
+        <span class="event-goal">🏆</span>
+        <span><strong>${escapeHtml(p.fan || 'anonymous')}</strong>: ${p.home || 0} - ${p.away || 0}</span>
+      </div>`
+    ).join('');
+}
+
+async function refreshGoals() {
+  const r = await api('/match/goals');
+  const el = document.getElementById('goal-list');
+  const goals = r.goals || [];
+  el.innerHTML = goals.length === 0 ? '<div class="loading">No goals yet</div>' :
+    goals.reverse().map(g =>
+      `<div class="event-item">
+        <span class="event-goal">⚽</span>
+        <span><strong>${escapeHtml(g.scorer)}</strong> (${g.minute || '?'}') — ${g.team === 'home' ? document.getElementById('home-name').textContent : document.getElementById('away-name').textContent}</span>
+      </div>`
+    ).join('');
+}
+
+async function refreshEvents() {
+  const r = await api('/match/events');
+  const el = document.getElementById('event-list');
+  const events = r.events || [];
+  el.innerHTML = events.length === 0 ? '<div class="loading">No events</div>' :
+    events.slice(-20).reverse().map(e =>
+      `<div class="event-item">
+        <span class="event-time">${new Date(e.time * 1000 || Date.now()).toLocaleTimeString()}</span>
+        <span>${e.type === 'goal' ? '⚽ GOAL' : '📌 Event'}: ${escapeHtml(JSON.stringify(e))}</span>
+      </div>`
+    ).join('');
+}
+
+async function refreshMeshPeers() {
+  const r = await api('/status');
+  const table = document.getElementById('mesh-peers-table');
+  const peers = r.peer_list || [];
+  table.innerHTML = peers.length === 0 ? '<tr><td colspan="3" style="color:var(--text-dim)">No peers detected</td></tr>' :
+    peers.map(p =>
+      `<tr><td>${escapeHtml(p.hostname || p.id)}</td><td>${escapeHtml(p.stadium || 'Unknown')}</td><td>${p.last_seen ? new Date(p.last_seen * 1000).toLocaleTimeString() : 'never'}</td></tr>`
+    ).join('');
+}
+
+// SSE Events
+function connectSSE() {
+  if (evtSource) evtSource.close();
+  evtSource = new EventSource(`${API}/events`);
+  evtSource.onmessage = (e) => {
+    try {
+      const data = JSON.parse(e.data);
+      const log = document.getElementById('sse-log');
+      const entry = document.createElement('div');
+      entry.className = 'event-item';
+      entry.innerHTML = `<span class="event-time">${new Date().toLocaleTimeString()}</span><span>${escapeHtml(JSON.stringify(data))}</span>`;
+      log.insertBefore(entry, log.firstChild);
+      if (log.children.length > 50) log.removeChild(log.lastChild);
+
+      if (data.type === 'goal') {
+        showGoalAlert(data.scorer, data.team);
+        refreshGoals();
+        refreshEvents();
+      }
+      if (['match_start', 'match_stop'].includes(data.type)) {
+        refreshStatus();
+        refreshGoals();
+      }
+      if (data.type === 'message') {
+        refreshChat();
+      }
+      refreshStatus();
+    } catch {}
+  };
+  evtSource.onerror = () => setTimeout(connectSSE, 3000);
+}
+
+function escapeHtml(str) {
+  if (!str) return '';
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+// Polling
+setInterval(refreshStatus, 3000);
+setInterval(refreshChat, 4000);
+setInterval(refreshFanPredictions, 5000);
+setInterval(refreshTips, 5000);
+setInterval(refreshGoals, 3000);
+setInterval(refreshEvents, 3000);
+setInterval(refreshMeshPeers, 8000);
+setInterval(refreshPears, 6000);
+
+document.getElementById('btn-scan').onclick = () => {
+  refreshMeshPeers();
+  toast('🔄 Network scanned');
+};
+
+// Init
+refreshStatus();
+refreshChat();
+refreshFanPredictions();
+refreshTips();
+refreshGoals();
+refreshEvents();
+refreshMeshPeers();
+connectSSE();
+</script>
+</body>
+</html>

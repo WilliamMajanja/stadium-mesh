@@ -1,0 +1,18 @@
+{
+  "name": "stadiummesh-sidecar",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "StadiumMesh QVAC + Pears + WDK sidecar service",
+  "main": "qvac-service.js",
+  "scripts": {
+    "start": "node qvac-service.js",
+    "test": "node test.js"
+  },
+  "dependencies": {
+    "@qvac/sdk": "^0.x",
+    "hyperswarm": "^4.x",
+    "hypercore": "^10.x",
+    "hyperbee": "^2.x",
+    "b4a": "^1.x"
+  }
+}
